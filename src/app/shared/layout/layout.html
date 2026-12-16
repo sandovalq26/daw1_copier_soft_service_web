@@ -1,0 +1,123 @@
+<aside class="app-sidebar" [class.sidebar-open]="sidebarOpen()">
+  <a [routerLink]="homeRoute()" class="sidebar-brand">
+    <div class="sidebar-brand-icon">
+      <i class="bi bi-printer-fill"></i>
+    </div>
+    <div class="sidebar-brand-text">
+      <span class="sidebar-brand-name">Copier Soft Service</span>
+      <span class="sidebar-brand-subtitle">Service Manager</span>
+    </div>
+  </a>
+
+  <nav class="sidebar-nav">
+    @if (auth.esAdminORecepcionista()) {
+      <span class="sidebar-section-label">Principal</span>
+
+      <a routerLink="/dashboard" routerLinkActive="active" class="nav-link">
+        <i class="bi bi-speedometer2 nav-icon"></i>
+        <span>Inicio</span>
+      </a>
+
+      <span class="sidebar-section-label">Gestión</span>
+
+      <a routerLink="/empleados" routerLinkActive="active" class="nav-link">
+        <i class="bi bi-people-fill nav-icon"></i>
+        <span>Empleados</span>
+      </a>
+
+      <a routerLink="/clientes" routerLinkActive="active" class="nav-link">
+        <i class="bi bi-person-lines-fill nav-icon"></i>
+        <span>Clientes</span>
+      </a>
+
+      @if (auth.esAdmin()) {
+        <a routerLink="/proveedores" routerLinkActive="active" class="nav-link">
+          <i class="bi bi-truck nav-icon"></i>
+          <span>Proveedores</span>
+        </a>
+
+        <a routerLink="/fotocopiadoras" routerLinkActive="active" class="nav-link">
+          <i class="bi bi-printer nav-icon"></i>
+          <span>Fotocopiadoras</span>
+        </a>
+      }
+    }
+
+    <span class="sidebar-section-label">Operaciones</span>
+
+    <a routerLink="/alquileres" routerLinkActive="active" class="nav-link">
+      <i class="bi bi-file-earmark-text-fill nav-icon"></i>
+      <span>Alquileres</span>
+    </a>
+
+    @if (auth.esAdminORecepcionista()) {
+      <a routerLink="/pagos" routerLinkActive="active" class="nav-link">
+        <i class="bi bi-credit-card-fill nav-icon"></i>
+        <span>Pagos</span>
+      </a>
+    }
+  </nav>
+
+  <div class="sidebar-footer">
+    <button type="button" (click)="logout()" class="nav-link text-danger w-100 border-0 bg-transparent text-start">
+      <i class="bi bi-box-arrow-left nav-icon"></i>
+      <span>Cerrar Sesión</span>
+    </button>
+  </div>
+</aside>
+
+<div class="sidebar-overlay" [class.show]="sidebarOpen()" (click)="closeSidebar()"></div>
+
+<div class="app-main">
+  <header class="app-header">
+    <button type="button" class="sidebar-toggler" (click)="toggleSidebar()" aria-label="Abrir menú">
+      <i class="bi bi-list"></i>
+    </button>
+
+    <div class="d-flex align-items-center gap-2">
+      <h1 class="header-page-title mb-0">{{ headerTitle() }}</h1>
+    </div>
+
+    <div class="header-right">
+      @if (auth.esAdmin()) {
+        <a [href]="swaggerUrl" target="_blank" rel="noopener noreferrer" class="header-icon-btn" title="Swagger API">
+          <i class="bi bi-code-slash"></i>
+        </a>
+      }
+
+      <div class="dropdown position-relative">
+        <button type="button" class="user-menu-btn dropdown-toggle" [class.show]="userMenuOpen()" (click)="toggleUserMenu()">
+          <div class="user-avatar">{{ auth.iniciales() }}</div>
+          <div class="d-none d-sm-block text-start">
+            <span class="user-name-text">{{ auth.nombreCompleto() }}</span>
+            <span class="user-role-text">{{ auth.rol() }}</span>
+          </div>
+        </button>
+
+        @if (userMenuOpen()) {
+          <ul class="dropdown-menu dropdown-menu-end shadow-sm border mt-1 show position-absolute end-0" style="min-width: 190px;">
+            <li>
+              <button type="button" class="dropdown-item py-2 text-danger" (click)="logout()">
+                <i class="bi bi-box-arrow-left me-2"></i>Cerrar Sesión
+              </button>
+            </li>
+          </ul>
+        }
+      </div>
+    </div>
+  </header>
+
+  <div class="app-content">
+    @if (notifications.toast(); as toast) {
+      <div class="alert alert-{{ toast.type }} alert-dismissible fade show d-flex align-items-center gap-2 mb-3" role="alert">
+        <i class="bi" [class.bi-check-circle-fill]="toast.type === 'success'"
+           [class.bi-exclamation-triangle-fill]="toast.type === 'danger' || toast.type === 'warning'"
+           [class.bi-info-circle-fill]="toast.type === 'info'"></i>
+        <span>{{ toast.text }}</span>
+        <button type="button" class="btn-close ms-auto" (click)="notifications.clear()" aria-label="Cerrar"></button>
+      </div>
+    }
+
+    <router-outlet />
+  </div>
+</div>

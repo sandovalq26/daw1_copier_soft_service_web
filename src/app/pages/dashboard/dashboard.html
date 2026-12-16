@@ -1,0 +1,167 @@
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Dashboard</h2>
+    <p class="page-description">Bienvenido al panel de administración</p>
+  </div>
+  <span class="text-muted small align-self-center">
+    <i class="bi bi-calendar3 me-1"></i>{{ fechaHoy }}
+  </span>
+</div>
+
+@if (error()) {
+  <div class="alert alert-danger d-flex align-items-center gap-2 mb-3" role="alert">
+    <i class="bi bi-exclamation-triangle-fill"></i>
+    <span>{{ error() }}</span>
+  </div>
+}
+
+@if (loading()) {
+  <div class="text-center py-5 text-muted">
+    <div class="spinner-border text-primary mb-2" role="status"></div>
+    <p class="mb-0 small">Cargando indicadores...</p>
+  </div>
+} @else {
+  <div class="row g-3 mb-4">
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="stat-card">
+        <div class="stat-icon-wrapper" style="background: #e8f0fe;">
+          <i class="bi bi-people-fill" style="color: #1a73e8;"></i>
+        </div>
+        <div>
+          <div class="stat-value">{{ resumen().totalEmpleados }}</div>
+          <p class="stat-label">Empleados</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="stat-card">
+        <div class="stat-icon-wrapper" style="background: #e6f4ea;">
+          <i class="bi bi-person-lines-fill" style="color: #1e8e3e;"></i>
+        </div>
+        <div>
+          <div class="stat-value">{{ resumen().totalClientes }}</div>
+          <p class="stat-label">Clientes</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="stat-card">
+        <div class="stat-icon-wrapper" style="background: #fce8e6;">
+          <i class="bi bi-printer-fill" style="color: #d93025;"></i>
+        </div>
+        <div>
+          <div class="stat-value">{{ resumen().totalFotocopiadoras }}</div>
+          <p class="stat-label">Fotocopiadoras</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="stat-card">
+        <div class="stat-icon-wrapper" style="background: #fef3e2;">
+          <i class="bi bi-file-earmark-text-fill" style="color: #f09300;"></i>
+        </div>
+        <div>
+          <div class="stat-value">{{ resumen().alquileresActivos }}</div>
+          <p class="stat-label">Alquileres Activos</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-12 col-lg-7">
+      <div class="table-card">
+        <div class="table-card-header">
+          <h5 class="table-card-title">
+            <i class="bi bi-file-earmark-text me-2 text-primary"></i>Últimos Alquileres
+          </h5>
+          <a routerLink="/alquileres" class="btn btn-sm btn-outline-primary">Ver todos</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Cliente</th>
+                <th>Inicio</th>
+                <th>Fin</th>
+                <th>Estado</th>
+                <th class="text-end">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (resumen().ultimosAlquileres.length === 0) {
+                <tr>
+                  <td colspan="6" class="text-center text-muted py-4">No hay alquileres registrados</td>
+                </tr>
+              } @else {
+                @for (item of resumen().ultimosAlquileres; track item.codAlquiler) {
+                  <tr>
+                    <td class="text-muted fw-medium">{{ item.codAlquiler }}</td>
+                    <td>
+                      {{ item.cliente ? (item.cliente.apellidos + ', ' + item.cliente.nombres) : item.codCliente }}
+                    </td>
+                    <td>{{ item.fechaInicio }}</td>
+                    <td>{{ item.fechaFin }}</td>
+                    <td>
+                      <span class="badge fw-semibold" [class]="estadoBadgeClass(item.estado)">
+                        {{ item.estado }}
+                      </span>
+                    </td>
+                    <td class="text-end">S/ {{ item.precio | number: '1.2-2' }}</td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-5">
+      <div class="table-card h-100">
+        <div class="table-card-header">
+          <h5 class="table-card-title">
+            <i class="bi bi-credit-card me-2 text-success"></i>Últimos Pagos
+          </h5>
+          <a routerLink="/pagos" class="btn btn-sm btn-outline-success">Ver todos</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead>
+              <tr>
+                <th>Cliente</th>
+                <th class="text-end">Monto</th>
+                <th>Medio</th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (resumen().ultimosPagos.length === 0) {
+                <tr>
+                  <td colspan="3" class="text-center text-muted py-4">No hay pagos registrados</td>
+                </tr>
+              } @else {
+                @for (pago of resumen().ultimosPagos; track pago.codPago) {
+                  <tr>
+                    <td>
+                      {{ pago.cliente ? (pago.cliente.apellidos + ', ' + pago.cliente.nombres) : '-' }}
+                    </td>
+                    <td class="text-end">S/ {{ pago.importeTotal | number: '1.2-2' }}</td>
+                    <td>
+                      <span class="badge bg-success-subtle text-success fw-semibold">
+                        {{ pago.medioPago?.nombre ?? pago.codMedioPago }}
+                      </span>
+                    </td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+}

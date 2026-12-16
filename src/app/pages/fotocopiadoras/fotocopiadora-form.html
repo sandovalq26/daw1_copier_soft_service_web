@@ -1,0 +1,130 @@
+<div class="page-header">
+  <div>
+    <h2 class="page-title">{{ esEdicion() ? 'Editar Fotocopiadora' : 'Nueva Fotocopiadora' }}</h2>
+    <p class="page-description">
+      {{ esEdicion() ? 'Modifica los datos del equipo' : 'Registra un nuevo equipo en el inventario' }}
+    </p>
+  </div>
+  <a routerLink="/fotocopiadoras" class="btn btn-outline-secondary">
+    <i class="bi bi-arrow-left me-1"></i>Volver
+  </a>
+</div>
+
+@if (error()) {
+  <div class="alert alert-danger d-flex align-items-center gap-2 mb-3" role="alert">
+    <i class="bi bi-exclamation-octagon-fill"></i>
+    <span>{{ error() }}</span>
+  </div>
+}
+
+@if (loading()) {
+  <div class="text-center py-5 text-muted">
+    <span class="spinner-border text-primary"></span>
+  </div>
+} @else {
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" [class.was-validated]="submitted()" novalidate>
+    <div class="row g-3">
+      <div class="col-12 col-lg-8">
+        <div class="form-card mb-3">
+          <div class="form-card-header">
+            <h6><i class="bi bi-printer me-2"></i>Datos del Equipo</h6>
+          </div>
+          <div class="form-card-body">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label fw-medium">Almacén <span class="text-danger">*</span></label>
+                <select class="form-select" formControlName="codAlmacen" required>
+                  <option value="">Seleccionar...</option>
+                  @for (a of almacenes(); track a.codAlmacen) {
+                    <option [value]="a.codAlmacen">{{ a.nombre }}</option>
+                  }
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-medium">Proveedor <span class="text-danger">*</span></label>
+                <select class="form-select" formControlName="codProveedor" required>
+                  <option value="">Seleccionar...</option>
+                  @for (p of proveedores(); track p.codProveedor) {
+                    <option [value]="p.codProveedor">{{ p.razonSocial }}</option>
+                  }
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-medium">Nombre <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" formControlName="nombre" placeholder="Ej: Fotocopiadora Multifuncional" required />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-medium">Marca <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" formControlName="marca" placeholder="Ej: Canon" required />
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-medium">Modelo <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" formControlName="modelo" placeholder="Ej: IR 2520" required />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-medium">N° de Serie <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" formControlName="serie" placeholder="Ej: SN-C2520-001" required />
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-medium">Año de Fabricación <span class="text-danger">*</span></label>
+                <input type="number" class="form-control" formControlName="anioFabricacion" min="1990" max="2100" required />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-medium">Ancho (cm) <span class="text-danger">*</span></label>
+                <input type="number" class="form-control" formControlName="ancho" min="1" max="9999" required />
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-medium">Alto (cm) <span class="text-danger">*</span></label>
+                <input type="number" class="form-control" formControlName="alto" min="1" max="9999" required />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-medium">Fondo (cm) <span class="text-danger">*</span></label>
+                <input type="number" class="form-control" formControlName="fondo" min="1" max="9999" required />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-4">
+        <div class="form-card mb-3">
+          <div class="form-card-header">
+            <h6><i class="bi bi-sliders me-2"></i>Estado</h6>
+          </div>
+          <div class="form-card-body">
+            <div class="mb-3">
+              <label class="form-label fw-medium">Estado</label>
+              <select class="form-select" formControlName="estado">
+                <option value="DISPONIBLE">Disponible</option>
+                <option value="ALQUILADO">En Alquiler</option>
+                <option value="MANTENIMIENTO">Mantenimiento</option>
+              </select>
+            </div>
+            <div class="mb-0">
+              <label class="form-label fw-medium">Código de Equipo</label>
+              <p class="text-muted mb-0">
+                {{ esEdicion() ? codFotocopiadora() : 'Se generará automáticamente (FXXXX)' }}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex gap-2 mt-3 justify-content-end">
+      <a routerLink="/fotocopiadoras" class="btn btn-outline-secondary px-4">Cancelar</a>
+      <button type="submit" class="btn btn-primary px-4" [disabled]="saving()">
+        @if (saving()) {
+          <span class="spinner-border spinner-border-sm me-1"></span>
+        } @else {
+          <i class="bi bi-save2 me-1"></i>
+        }
+        {{ esEdicion() ? 'Actualizar Equipo' : 'Guardar Equipo' }}
+      </button>
+    </div>
+  </form>
+}

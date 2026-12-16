@@ -1,0 +1,82 @@
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Empleados</h2>
+    <p class="page-description">Gestión del personal de la empresa</p>
+  </div>
+  <a routerLink="/empleados/nuevo" class="btn btn-primary">
+    <i class="bi bi-plus-lg me-1"></i>Nuevo Empleado
+  </a>
+</div>
+
+<div class="table-card">
+  <div class="table-card-header">
+    <h5 class="table-card-title">Lista de Empleados</h5>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>Documento</th>
+          <th>Nombres</th>
+          <th>Cargo</th>
+          <th>Usuario</th>
+          <th>Teléfono</th>
+          <th>Email</th>
+          <th class="text-center">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (loading()) {
+          <tr>
+            <td colspan="8" class="text-center text-muted py-4">
+              <span class="spinner-border spinner-border-sm me-2"></span>Cargando empleados...
+            </td>
+          </tr>
+        } @else if (empleados().length === 0) {
+          <tr>
+            <td colspan="8" class="text-center text-muted py-4">No hay empleados registrados.</td>
+          </tr>
+        } @else {
+          @for (emp of empleados(); track emp.codEmpleado) {
+            <tr>
+              <td class="text-muted fw-medium">{{ emp.codEmpleado }}</td>
+              <td>{{ emp.tipoDocumento }}: {{ emp.numeroDocumento }}</td>
+              <td>{{ emp.nombres }} {{ emp.apellidos }}</td>
+              <td><span class="badge bg-primary-subtle text-primary fw-semibold">{{ emp.cargo }}</span></td>
+              <td>
+                @if (emp.tieneUsuario && emp.usuario) {
+                  <span class="badge bg-success-subtle text-success fw-semibold">
+                    <i class="bi bi-person-check me-1"></i>{{ emp.usuario }}
+                  </span>
+                } @else {
+                  <span class="badge bg-secondary-subtle text-secondary fw-normal">Sin acceso</span>
+                }
+              </td>
+              <td>{{ emp.telefono || '-' }}</td>
+              <td>{{ emp.correo || '-' }}</td>
+              <td class="text-center">
+                <a [routerLink]="['/empleados/editar', emp.codEmpleado]" class="btn btn-sm btn-outline-primary me-1" title="Editar">
+                  <i class="bi bi-pencil"></i>
+                </a>
+                <button type="button" class="btn btn-sm btn-outline-danger" title="Eliminar" (click)="solicitarEliminar(emp)">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<app-confirm-modal
+  [visible]="seleccionado() !== null"
+  [loading]="deleting()"
+  titulo="¿Eliminar empleado?"
+  [mensaje]="'Se eliminará al empleado ' + (seleccionado()?.nombres ?? '') + ' ' + (seleccionado()?.apellidos ?? '') + ' (' + (seleccionado()?.codEmpleado ?? '') + '). ¡No podrás revertir esto!'"
+  (confirmed)="confirmarEliminar()"
+  (cancelled)="cancelarEliminar()"
+/>

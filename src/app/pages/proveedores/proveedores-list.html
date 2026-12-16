@@ -1,0 +1,72 @@
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Proveedores</h2>
+    <p class="page-description">Gestión de proveedores de fotocopiadoras</p>
+  </div>
+  <a routerLink="/proveedores/nuevo" class="btn btn-primary">
+    <i class="bi bi-plus-lg me-1"></i>Nuevo Proveedor
+  </a>
+</div>
+
+<div class="table-card">
+  <div class="table-card-header">
+    <h5 class="table-card-title">Lista de Proveedores</h5>
+    @if (totalPaginas() > 0) {
+      <span class="badge bg-light text-secondary border fw-medium">
+        Página {{ paginaActual() }} de {{ totalPaginas() }}
+      </span>
+    }
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>RUC</th>
+          <th>Razón Social</th>
+          <th>Dirección</th>
+          <th>Correo</th>
+          <th class="text-center">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (loading()) {
+          <tr>
+            <td colspan="6" class="text-center text-muted py-4">
+              <span class="spinner-border spinner-border-sm me-2"></span>Cargando proveedores...
+            </td>
+          </tr>
+        } @else if (proveedores().length === 0) {
+          <tr>
+            <td colspan="6" class="text-center text-muted py-4">No hay proveedores registrados.</td>
+          </tr>
+        } @else {
+          @for (prov of proveedores(); track prov.codProveedor) {
+            <tr>
+              <td class="text-muted fw-medium">{{ prov.codProveedor }}</td>
+              <td>{{ prov.rucEmpresa }}</td>
+              <td><strong>{{ prov.razonSocial }}</strong></td>
+              <td>{{ prov.direccion || '-' }}</td>
+              <td>{{ prov.correo || '-' }}</td>
+              <td class="text-center">
+                <a [routerLink]="['/proveedores/editar', prov.codProveedor]" class="btn btn-sm btn-outline-primary" title="Editar">
+                  <i class="bi bi-pencil"></i>
+                </a>
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <app-paginacion
+    [paginaActual]="paginaActual()"
+    [totalPaginas]="totalPaginas()"
+    [totalRegistros]="totalRegistros()"
+    [cantidadMostrada]="proveedores().length"
+    etiqueta="proveedores"
+    (pageChange)="cargar($event)"
+  />
+</div>

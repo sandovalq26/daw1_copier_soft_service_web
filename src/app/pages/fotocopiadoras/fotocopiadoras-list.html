@@ -1,0 +1,95 @@
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Fotocopiadoras</h2>
+    <p class="page-description">Inventario de equipos disponibles para alquiler</p>
+  </div>
+  <a routerLink="/fotocopiadoras/nuevo" class="btn btn-primary">
+    <i class="bi bi-plus-lg me-1"></i>Nueva Fotocopiadora
+  </a>
+</div>
+
+<div class="table-card">
+  <div class="table-card-header">
+    <h5 class="table-card-title">Lista de Fotocopiadoras</h5>
+    @if (totalPaginas() > 0) {
+      <span class="badge bg-light text-secondary border fw-medium">
+        Página {{ paginaActual() }} de {{ totalPaginas() }}
+      </span>
+    }
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>Nombre</th>
+          <th>Marca</th>
+          <th>Modelo</th>
+          <th>N° Serie</th>
+          <th>Año</th>
+          <th>Medidas (cm)</th>
+          <th>Estado</th>
+          <th>Almacén</th>
+          <th>Proveedor</th>
+          <th class="text-center">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (loading()) {
+          <tr>
+            <td colspan="11" class="text-center text-muted py-4">
+              <span class="spinner-border spinner-border-sm me-2"></span>Cargando fotocopiadoras...
+            </td>
+          </tr>
+        } @else if (fotocopiadoras().length === 0) {
+          <tr>
+            <td colspan="11" class="text-center text-muted py-4">No hay fotocopiadoras registradas.</td>
+          </tr>
+        } @else {
+          @for (item of fotocopiadoras(); track item.codFotocopiadora) {
+            <tr>
+              <td class="text-muted fw-medium">{{ item.codFotocopiadora }}</td>
+              <td class="fw-semibold">{{ item.nombre }}</td>
+              <td>{{ item.marca }}</td>
+              <td>{{ item.modelo }}</td>
+              <td><code class="text-muted">{{ item.serie }}</code></td>
+              <td class="text-center">{{ item.anioFabricacion }}</td>
+              <td class="small">
+                <span class="d-block">An: {{ item.ancho }}</span>
+                <span class="d-block">Al: {{ item.alto }}</span>
+                <span class="d-block">Fo: {{ item.fondo }}</span>
+              </td>
+              <td>
+                <span class="badge fw-semibold" [class]="estadoBadgeClass(item.estado)">
+                  <i class="bi bi-circle-fill me-1" style="font-size: 0.4rem;"></i>{{ item.estado }}
+                </span>
+              </td>
+              <td class="small text-uppercase">{{ item.almacen?.nombre ?? item.codAlmacen }}</td>
+              <td>
+                <p class="mb-0 small fw-medium">{{ item.proveedor?.razonSocial ?? item.codProveedor }}</p>
+                @if (item.proveedor) {
+                  <p class="mb-0 small text-muted">RUC: {{ item.proveedor.rucEmpresa }}</p>
+                }
+              </td>
+              <td class="text-center">
+                <a [routerLink]="['/fotocopiadoras/editar', item.codFotocopiadora]" class="btn btn-sm btn-outline-primary" title="Editar">
+                  <i class="bi bi-pencil"></i>
+                </a>
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <app-paginacion
+    [paginaActual]="paginaActual()"
+    [totalPaginas]="totalPaginas()"
+    [totalRegistros]="totalRegistros()"
+    [cantidadMostrada]="fotocopiadoras().length"
+    etiqueta="fotocopiadoras"
+    (pageChange)="cargar($event)"
+  />
+</div>

@@ -1,0 +1,82 @@
+<main class="login-page">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="login-logo-icon">
+        <i class="bi bi-printer-fill"></i>
+      </div>
+    </div>
+
+    <div class="text-center mb-4">
+      <h1 class="text-white fw-bold fs-4 mb-1">Copier Soft Service</h1>
+      <p class="text-white-50 small mb-0">Sistema de Gestión de Servicios de Alquiler de Fotocopiadoras</p>
+    </div>
+
+    <div class="login-card">
+      <h2 class="text-white fw-semibold fs-6 mb-4">Iniciar Sesión</h2>
+
+      @if (errorMessage()) {
+        <div class="alert alert-danger py-2 small mb-4" role="alert">
+          <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ errorMessage() }}
+        </div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" [class.was-validated]="submitted()" novalidate>
+        <div class="mb-3">
+          <label for="usuario" class="form-label">Usuario</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-person"></i></span>
+            <input
+              id="usuario"
+              type="text"
+              class="form-control"
+              formControlName="usuario"
+              placeholder="Ingresa tu usuario"
+              autocomplete="username"
+              required
+            />
+            <div class="invalid-feedback">El usuario es obligatorio.</div>
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label for="contrasena" class="form-label">Contraseña</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+            <input
+              id="contrasena"
+              [type]="showPassword() ? 'text' : 'password'"
+              class="form-control"
+              formControlName="contrasena"
+              placeholder="Ingresa tu contraseña"
+              autocomplete="current-password"
+              required
+            />
+            <button
+              class="btn btn-outline-secondary"
+              type="button"
+              (click)="togglePassword()"
+              aria-label="Mostrar contraseña"
+            >
+              <i class="bi" [class.bi-eye]="!showPassword()" [class.bi-eye-slash]="showPassword()"></i>
+            </button>
+            <div class="invalid-feedback">La contraseña es obligatoria.</div>
+          </div>
+        </div>
+
+        <div class="d-grid">
+          <button type="submit" class="btn btn-primary fw-semibold py-2" [disabled]="loading()">
+            @if (loading()) {
+              <span class="spinner-border spinner-border-sm me-2"></span>Validando...
+            } @else {
+              <i class="bi bi-box-arrow-in-right me-2"></i>Ingresar
+            }
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <p class="text-center text-white-50 small mt-4 mb-0">
+      &copy; 2026 Copier Soft Service &mdash; Todos los derechos reservados.
+    </p>
+  </div>
+</main>

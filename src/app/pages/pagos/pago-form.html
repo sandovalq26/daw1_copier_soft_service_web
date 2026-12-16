@@ -1,0 +1,154 @@
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Registrar Pago</h2>
+    <p class="page-description">Registra un nuevo pago de alquiler</p>
+  </div>
+  <a routerLink="/pagos" class="btn btn-outline-secondary">
+    <i class="bi bi-arrow-left me-1"></i>Volver
+  </a>
+</div>
+
+@if (error()) {
+  <div class="alert alert-danger d-flex align-items-center gap-2 mb-3" role="alert">
+    <i class="bi bi-exclamation-triangle-fill"></i>
+    <span>{{ error() }}</span>
+  </div>
+}
+
+@if (loading()) {
+  <div class="text-center py-5 text-muted">
+    <span class="spinner-border text-primary"></span>
+  </div>
+} @else {
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" [class.was-validated]="submitted()" novalidate>
+    <div class="row g-3">
+      <div class="col-12">
+        <div class="form-card">
+          <div class="form-card-header">
+            <h6><i class="bi bi-credit-card me-2"></i>Datos del Pago</h6>
+          </div>
+          <div class="form-card-body">
+            <div class="row g-3">
+              <div class="col-12 col-lg-3">
+                <label class="form-label fw-medium">Tipo de Pago <span class="text-danger">*</span></label>
+                <select class="form-select" formControlName="tipoPago" required>
+                  <option value="ALQUILER">ALQUILER</option>
+                </select>
+              </div>
+
+              <div class="col-12 col-lg-6">
+                <label class="form-label fw-medium">Alquiler en ejecución <span class="text-danger">*</span></label>
+                <select class="form-select" formControlName="codAlquiler" required>
+                  <option value="">-- Seleccionar alquiler --</option>
+                  @for (a of alquileresEnEjecucion(); track a.codAlquiler) {
+                    <option [value]="a.codAlquiler">
+                      {{ a.codAlquiler }} — {{ a.cliente ? (a.cliente.nombres + ' ' + a.cliente.apellidos) : a.codCliente }} (S/ {{ a.precio | number: '1.2-2' }})
+                    </option>
+                  }
+                </select>
+              </div>
+
+              <div class="col-12 col-md-3">
+                <label class="form-label fw-medium">Tipo de Comprobante <span class="text-danger">*</span></label>
+                <select class="form-select" formControlName="codTipoComprobante" required>
+                  <option value="">-- Seleccionar --</option>
+                  @for (tc of tiposComprobante(); track tc.codTipoComprobante) {
+                    <option [value]="tc.codTipoComprobante">{{ tc.nombre }}</option>
+                  }
+                </select>
+              </div>
+
+              <div class="col-12 col-md-3">
+                <label class="form-label fw-medium">Número de Comprobante <span class="text-danger">*</span></label>
+                <input
+                  type="text"
+                  class="form-control"
+                  formControlName="numeroComprobante"
+                  placeholder="Ej: F001-001"
+                  maxlength="9"
+                  required
+                />
+              </div>
+
+              <div class="col-12 col-md-3">
+                <label class="form-label fw-medium">Forma de pago <span class="text-danger">*</span></label>
+                <select class="form-select" formControlName="formaPago" required>
+                  <option value="CONTADO">CONTADO</option>
+                  <option value="CREDITO">CREDITO</option>
+                </select>
+              </div>
+
+              <div class="col-12 col-md-3">
+                <label class="form-label fw-medium">Medio de Pago <span class="text-danger">*</span></label>
+                <select class="form-select" formControlName="codMedioPago" required>
+                  <option value="">-- Seleccionar --</option>
+                  @for (mp of mediosPago(); track mp.codMedioPago) {
+                    <option [value]="mp.codMedioPago">{{ mp.nombre }}</option>
+                  }
+                </select>
+              </div>
+
+              <div class="col-12 col-md-3">
+                <label class="form-label fw-medium">Fecha de Pago <span class="text-danger">*</span></label>
+                <input type="date" class="form-control" formControlName="fechaEmision" required />
+              </div>
+
+              <div class="col-12 col-md-3">
+                <label class="form-label fw-medium">Sub Total (S/) <span class="text-danger">*</span></label>
+                <div class="input-group">
+                  <span class="input-group-text">S/</span>
+                  <input type="number" class="form-control" formControlName="subTotal" min="0" step="0.01" required />
+                </div>
+              </div>
+
+              <div class="col-12 col-md-3">
+                <label class="form-label fw-medium">Descuento (S/) <span class="text-danger">*</span></label>
+                <div class="input-group">
+                  <span class="input-group-text">S/</span>
+                  <input type="number" class="form-control" formControlName="descuento" min="0" step="0.01" required />
+                </div>
+              </div>
+
+              <div class="col-12 col-md-3">
+                <label class="form-label fw-medium">IGV (S/) <span class="text-danger">*</span></label>
+                <div class="input-group">
+                  <span class="input-group-text">S/</span>
+                  <input type="number" class="form-control" formControlName="igv" min="0" step="0.01" required />
+                </div>
+              </div>
+
+              <div class="col-12 col-md-3">
+                <label class="form-label fw-medium">Total (S/) <span class="text-danger">*</span></label>
+                <div class="input-group">
+                  <span class="input-group-text">S/</span>
+                  <input type="number" class="form-control" formControlName="importeTotal" min="0.01" step="0.01" readonly required />
+                </div>
+              </div>
+
+              <div class="col-12 mt-3">
+                <div class="form-check form-switch p-0 ps-5">
+                  <input class="form-check-input" type="checkbox" id="payComplete" formControlName="pagoCompleto" />
+                  <label class="form-check-label fw-semibold text-primary" for="payComplete">
+                    ¿Es un Pago Completo? (Finaliza el alquiler y libera equipos)
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex gap-2 mt-3 justify-content-end">
+      <a routerLink="/pagos" class="btn btn-outline-secondary px-4">Cancelar</a>
+      <button type="submit" class="btn btn-success px-4" [disabled]="saving()">
+        @if (saving()) {
+          <span class="spinner-border spinner-border-sm me-1"></span>
+        } @else {
+          <i class="bi bi-check-circle me-1"></i>
+        }
+        Confirmar Pago
+      </button>
+    </div>
+  </form>
+}

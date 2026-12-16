@@ -1,0 +1,31 @@
+@if (totalRegistros() > 0) {
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 py-3 border-top bg-light-subtle">
+    <small class="text-muted">
+      Mostrando <strong>{{ cantidadMostrada() }}</strong> de <strong>{{ totalRegistros() }}</strong> {{ etiqueta() }}
+    </small>
+
+    @if (totalPaginas() > 1) {
+      <nav aria-label="Paginación">
+        <ul class="pagination pagination-sm mb-0">
+          <li class="page-item" [class.disabled]="paginaActual() <= 1">
+            <button type="button" class="page-link" (click)="irAPagina(paginaActual() - 1)" aria-label="Anterior">
+              <i class="bi bi-chevron-left"></i>
+            </button>
+          </li>
+
+          @for (p of paginas(); track p) {
+            <li class="page-item" [class.active]="p === paginaActual()">
+              <button type="button" class="page-link" (click)="irAPagina(p)">{{ p }}</button>
+            </li>
+          }
+
+          <li class="page-item" [class.disabled]="paginaActual() >= totalPaginas()">
+            <button type="button" class="page-link" (click)="irAPagina(paginaActual() + 1)" aria-label="Siguiente">
+              <i class="bi bi-chevron-right"></i>
+            </button>
+          </li>
+        </ul>
+      </nav>
+    }
+  </div>
+}

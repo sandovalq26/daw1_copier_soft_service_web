@@ -1,0 +1,105 @@
+<div class="page-header">
+  <div>
+    <h2 class="page-title">{{ esEdicion() ? 'Editar Proveedor' : 'Nuevo Proveedor' }}</h2>
+    <p class="page-description">
+      {{ esEdicion() ? 'Modifica los datos del proveedor' : 'Completa los datos para registrar un nuevo proveedor' }}
+    </p>
+  </div>
+  <a routerLink="/proveedores" class="btn btn-outline-secondary">
+    <i class="bi bi-arrow-left me-1"></i>Volver
+  </a>
+</div>
+
+@if (error()) {
+  <div class="alert alert-danger d-flex align-items-center gap-2 mb-3" role="alert">
+    <i class="bi bi-exclamation-triangle-fill"></i>
+    <span>{{ error() }}</span>
+  </div>
+}
+
+@if (loading()) {
+  <div class="text-center py-5 text-muted">
+    <span class="spinner-border text-primary"></span>
+  </div>
+} @else {
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" [class.was-validated]="submitted()" novalidate>
+    <div class="row g-3">
+      <div class="col-12 col-lg-8">
+        <div class="form-card mb-3">
+          <div class="form-card-header">
+            <h6><i class="bi bi-truck me-2"></i>Datos de la Empresa</h6>
+          </div>
+          <div class="form-card-body">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label fw-medium">RUC de la Empresa <span class="text-danger">*</span></label>
+                <input
+                  type="text"
+                  class="form-control"
+                  formControlName="rucEmpresa"
+                  placeholder="Ej: 20123456789"
+                  maxlength="11"
+                  required
+                />
+                @if (submitted() && form.controls.rucEmpresa.invalid) {
+                  <div class="text-danger small mt-1">El RUC debe tener exactamente 11 dígitos numéricos.</div>
+                }
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-medium">Razón Social <span class="text-danger">*</span></label>
+                <input
+                  type="text"
+                  class="form-control"
+                  formControlName="razonSocial"
+                  placeholder="Ej: Konica Minolta S.A."
+                  required
+                />
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-medium">Correo Electrónico</label>
+                <input type="email" class="form-control" formControlName="correo" placeholder="ventas@proveedor.com" />
+              </div>
+
+              <div class="col-12">
+                <label class="form-label fw-medium">Dirección</label>
+                <input type="text" class="form-control" formControlName="direccion" placeholder="Ej: Av. Industrial 123, Lima" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-4">
+        <div class="form-card">
+          <div class="form-card-header">
+            <h6><i class="bi bi-info-circle me-2"></i>Información</h6>
+          </div>
+          <div class="form-card-body">
+            <div class="mb-3">
+              <label class="form-label fw-medium">Código del Proveedor</label>
+              <p class="text-muted mb-0">
+                {{ esEdicion() ? codProveedor() : 'Se generará automáticamente (PXXXX)' }}
+              </p>
+            </div>
+            <p class="small text-muted mb-0">
+              Los campos marcados con <span class="text-danger">*</span> son obligatorios.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex gap-2 mt-3 justify-content-end">
+      <a routerLink="/proveedores" class="btn btn-outline-secondary px-4">Cancelar</a>
+      <button type="submit" class="btn btn-primary px-4" [disabled]="saving()">
+        @if (saving()) {
+          <span class="spinner-border spinner-border-sm me-1"></span>
+        } @else {
+          <i class="bi bi-save2 me-1"></i>
+        }
+        {{ esEdicion() ? 'Actualizar' : 'Guardar' }}
+      </button>
+    </div>
+  </form>
+}

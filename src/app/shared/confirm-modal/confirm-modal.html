@@ -1,0 +1,28 @@
+@if (visible()) {
+  <div class="modal fade show d-block" tabindex="-1" role="dialog" style="background: rgba(0, 0, 0, 0.5);">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header bg-danger text-white">
+          <h5 class="modal-title">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ titulo() }}
+          </h5>
+          <button type="button" class="btn-close btn-close-white" [disabled]="loading()" (click)="cancelled.emit()" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body py-4">
+          <p class="mb-0 text-secondary">{{ mensaje() }}</p>
+        </div>
+        <div class="modal-footer border-top-0">
+          <button type="button" class="btn btn-outline-secondary" [disabled]="loading()" (click)="cancelled.emit()">
+            Cancelar
+          </button>
+          <button type="button" class="btn btn-danger" [disabled]="loading()" (click)="confirmed.emit()">
+            @if (loading()) {
+              <span class="spinner-border spinner-border-sm me-1"></span>
+            }
+            {{ confirmText() }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

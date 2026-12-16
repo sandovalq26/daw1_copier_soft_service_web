@@ -1,0 +1,111 @@
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Pagos</h2>
+    <p class="page-description">Registro y seguimiento de pagos de alquileres</p>
+  </div>
+  <div class="d-flex gap-2">
+    <button type="button" class="btn btn-secondary" [disabled]="exporting()" (click)="descargarReporte()">
+      @if (exporting()) {
+        <span class="spinner-border spinner-border-sm me-1"></span>
+      } @else {
+        <i class="bi bi-cloud-download-fill me-1"></i>
+      }
+      Descargar reporte
+    </button>
+    <a routerLink="/pagos/nuevo" class="btn btn-primary">
+      <i class="bi bi-plus-lg me-1"></i>Registrar Pago
+    </a>
+  </div>
+</div>
+
+<div class="table-card">
+  <div class="table-card-header">
+    <h5 class="table-card-title">Lista de Pagos</h5>
+    @if (totalPaginas() > 0) {
+      <span class="badge bg-light text-secondary border fw-medium">
+        Página {{ paginaActual() }} de {{ totalPaginas() }}
+      </span>
+    }
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>Alquiler</th>
+          <th>Cliente</th>
+          <th>Tipo Pago</th>
+          <th>Comprobante</th>
+          <th>Número</th>
+          <th>Forma</th>
+          <th>Medio de Pago</th>
+          <th class="text-end">Sub Total</th>
+          <th class="text-end">IGV</th>
+          <th class="text-end">Total</th>
+          <th>Fecha Pago</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (loading()) {
+          <tr>
+            <td colspan="12" class="text-center text-muted py-4">
+              <span class="spinner-border spinner-border-sm me-2"></span>Cargando pagos...
+            </td>
+          </tr>
+        } @else if (pagos().length === 0) {
+          <tr>
+            <td colspan="12" class="text-center text-muted py-4">No hay pagos registrados.</td>
+          </tr>
+        } @else {
+          @for (p of pagos(); track p.codPago) {
+            <tr>
+              <td class="text-muted fw-medium">{{ p.codPago }}</td>
+              <td><span class="badge bg-light text-dark border">{{ p.codAlquiler }}</span></td>
+              <td>
+                @if (p.cliente) {
+                  <p class="mb-0 text-muted small">{{ p.cliente.tipoDocumento }}: {{ p.cliente.numeroDocumento }}</p>
+                  <p class="mb-0 fw-medium">{{ p.cliente.nombres }} {{ p.cliente.apellidos }}</p>
+                } @else {
+                  <span>-</span>
+                }
+              </td>
+              <td>{{ p.tipoPago }}</td>
+              <td>{{ p.tipoComprobante?.nombre ?? p.codTipoComprobante }}</td>
+              <td>{{ p.numeroComprobante }}</td>
+              <td>
+                <span
+                  class="badge"
+                  [class.bg-success-subtle]="p.formaPago === 'CONTADO'"
+                  [class.text-success]="p.formaPago === 'CONTADO'"
+                  [class.bg-warning-subtle]="p.formaPago !== 'CONTADO'"
+                  [class.text-warning]="p.formaPago !== 'CONTADO'"
+                >
+                  {{ p.formaPago }}
+                </span>
+              </td>
+              <td>
+                <span class="d-flex align-items-center gap-2">
+                  <i class="bi" [class]="medioIconClass(p)"></i>{{ p.medioPago?.nombre ?? p.codMedioPago }}
+                </span>
+              </td>
+              <td class="text-end text-muted">S/ {{ p.subTotal | number: '1.2-2' }}</td>
+              <td class="text-end text-muted">S/ {{ p.igv | number: '1.2-2' }}</td>
+              <td class="text-end fw-bold">S/ {{ p.importeTotal | number: '1.2-2' }}</td>
+              <td>{{ p.fechaEmision }}</td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <app-paginacion
+    [paginaActual]="paginaActual()"
+    [totalPaginas]="totalPaginas()"
+    [totalRegistros]="totalRegistros()"
+    [cantidadMostrada]="pagos().length"
+    etiqueta="pagos"
+    (pageChange)="cargar($event)"
+  />
+</div>
